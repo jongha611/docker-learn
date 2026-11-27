@@ -1,6 +1,5 @@
 # 환경 변수
 .env
-.env.example
 
 # 캐시 및 가상환경
 __pycache__/

@@ -8,7 +8,7 @@ services:
     build: ./app
     # docker run -p 8000:8000
     ports:
-      - "8000:8000"
+      - "7999:8000"
     environment:
       # The general form for a connection URI is:
           # postgresql://[userspec@][hostspec][/dbname][?paramspec]
@@ -22,13 +22,17 @@ services:
   jh-db:
     image: postgres:17-alpine
     ports:
-      - "5432:5432"
+      - "5431:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB_0}
     volumes:
+      # 컴포즈 생성 볼륨(도커가 관리, 컨테이너를 삭제해도 잔류) -> jh-db 컨테이너 내부 폴더에 꽂음
       - jh-db-data:/var/lib/postgresql/data
+      # 바인드 마운트: 초기 config 파일 ./db/init.sql (맥) -> jh-db 컨테이너 내부 초기화 폴더에 연결
+        # 이름은 같지만 같은 개념이 아니다 맥의 init.sql 을 들여다보는 창문 이름이 init.sql 인 것
+      # Postgres가 데이터 폴더가 비어 있을 때(최초 1회)만 읽고 실행함
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
   jh-redis:
     # docker compose exec jh-redis redis-server --version
@@ -44,6 +48,18 @@ services:
     depends_on:
       - jh-redis
       - jh-db
+
+  jh-nginx:
+    image: nginx:1.31
+    ports:
+      - "${HTTP_PORT:?정신 어디다 두고다니느냐. 김종하는 즉시 .env의 HTTP 포트번호를 제대로 작성해라}:80"
+    volumes:
+      # 바인드 마운트: 초기 config 파일 ./nginx/nginx.conf (맥) -> jh-nginx 컨테이너 내부 conf폴더에 연결
+        # default.conf라는 이름의 창문으로 원본을 들여다 볼 수 있다
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - jh-app
+
 
 volumes:
   jh-db-data:
@@ -73,3 +89,10 @@ volumes:
     # docker compose exec {service_name} redis-server --version
     # docker compose exec {service_name} redis-cli keys "{arguments}"
     # docker compose exec {service_name} redis-cli exists "{key_name_1}" "key_name_2" ...
+
+# 엔진엑스 간단 확인 및 내부 회선 요청 예시
+    # docker compose exec jh-nginx nginx -v
+    # docker compose exec jh-nginx nginx -t
+    # docker compose exec jh-nginx curl -si jh-app:8000/health (nginx -> jh-app)
+
+  
