@@ -7,8 +7,6 @@ services:
     # docker build
     build: ./app
     # docker run -p 8000:8000
-    ports:
-      - "7999:8000"
     environment:
       # The general form for a connection URI is:
           # postgresql://[userspec@][hostspec][/dbname][?paramspec]
@@ -21,8 +19,6 @@ services:
   # service name (custom)
   jh-db:
     image: postgres:17-alpine
-    ports:
-      - "5431:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
