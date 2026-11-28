@@ -1,4 +1,18 @@
+# 학습 노트
 ## 포트 정리하기 전 컴포즈 구조
+![alt text](image.png)
 ![포트 정리하기 전 구조](docs/images/image.png)
 
 ## 포트 정리 후 컴포즈 구조
+
+
+
+## localhost의 의미
+| curl을 치는 곳 | 서비스가 도는 곳 | 건물(호스트) 칸에 쓸 것 | 예시 |
+|---|---|---|---|
+| 맥 | 맥 | `localhost` (같은 건물) | `curl -i http://localhost:8079/health` |
+| 맥 | EC2 | EC2의 공인 IP나 도메인 (다른 건물) | `curl -i http://<EC2 공인 IP>/health` |
+| EC2 (SSH로 들어가서) | EC2 | `localhost` (같은 건물) | `curl -i http://localhost/health` |
+
+> 기준: curl을 치는 기계와 서비스가 도는 기계가 같으면 `localhost`, 다르면 상대 기계의 IP·도메인.
+> 서버에서는 `HTTP_PORT=80`이라 포트를 생략할 수 있다 (http 기본 포트).
