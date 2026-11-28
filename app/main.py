@@ -42,7 +42,11 @@ def health_check():
         "redis": jh_redis_client.info("server")["redis_version"],
     }
 
+# ============= 엔드포인트 구조 ============= #
 
+# http:// localhost : 8079  /api/shorten
+# └─┬─┘   └──┬────┘  └─┬─┘  └─────┬─────┘
+#  방식      건물      대표번호   경로(엔드포인트)
 @app.post("/api/shorten")
 def shorten(req: ShortenRequest):
     code = new_code()
