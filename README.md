@@ -1,12 +1,13 @@
 # 학습 노트
 ## 포트 정리하기 전 컴포즈 구조
-![alt text](image.png)
-![포트 정리하기 전 구조](docs/images/image.png)
+### 아이디어 초안
+![포트 정리하기 전 구조 초안](docs/images/port_initial_idea.png)
+### 리터칭
+![포트 정리하기 전 구조 리터칭](docs/images/port_retouching.png)
 
 ## 포트 정리 후 컴포즈 구조
 
-
-
+---
 ## localhost의 의미
 | curl을 치는 곳 | 서비스가 도는 곳 | 건물(호스트) 칸에 쓸 것 | 예시 |
 |---|---|---|---|
