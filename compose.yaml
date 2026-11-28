@@ -33,7 +33,7 @@ services:
       # 바인드 마운트: 초기 config 파일 ./db/init.sql (맥) -> jh-db 컨테이너 내부 초기화 폴더에 연결
         # 이름은 같지만 같은 개념이 아니다 맥의 init.sql 을 들여다보는 창문 이름이 init.sql 인 것
       # Postgres가 데이터 폴더가 비어 있을 때(최초 1회)만 읽고 실행함
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db/jh-init.sql:/docker-entrypoint-initdb.d/init.sql
   jh-redis:
     # docker compose exec jh-redis redis-server --version
     # docker compose exec jh-redis redis-cli ping -> pong
@@ -56,7 +56,8 @@ services:
     volumes:
       # 바인드 마운트: 초기 config 파일 ./nginx/nginx.conf (맥) -> jh-nginx 컨테이너 내부 conf폴더에 연결
         # default.conf라는 이름의 창문으로 원본을 들여다 볼 수 있다
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/jh-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
     depends_on:
       - jh-app
 

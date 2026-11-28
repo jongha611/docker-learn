@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>URL 단축기</title>
+</head>
+<body>
+  <h1>URL 단축기</h1>
+  <form id="form">
+    <input id="url" type="url" placeholder="https://example.com" required size="50">
+    <button type="submit">줄이기</button>
+  </form>
+  <p id="result"></p>
+  <script>
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const url = document.getElementById("url").value;
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      if (!res.ok) {
+        result.textContent = "실패: " + res.status;
+        return;
+      }
+      const data = await res.json();
+      const link = document.createElement("a");
+      link.href = location.origin + data.short_url;
+      link.textContent = link.href;
+      result.replaceChildren(link);
+    });
+  </script>
+</body>
+</html>
