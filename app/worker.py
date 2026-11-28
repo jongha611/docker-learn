@@ -25,7 +25,7 @@ while True:
 
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute(
-            query="UPDATE Links SET clicks = clicks + 1 WHERE code = %s",
+            query="UPDATE links SET clicks = clicks + 1 WHERE code = %s",
             params=(code,), 
         )
     print(f"click_counted: {code}")

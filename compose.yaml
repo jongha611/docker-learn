@@ -15,6 +15,7 @@ services:
       REDIS_URL: redis://jh-redis:6379/0
     depends_on:
       - jh-db
+      - jh-redis
   
   # service name (custom)
   jh-db:
