@@ -6,6 +6,7 @@ services:
   jh-app:
     # docker build
     build: ./app
+    restart: unless-stopped
     # docker run -p 8000:8000
     environment:
       # The general form for a connection URI is:
@@ -14,12 +15,20 @@ services:
           # redis://[servicename]:[port_number]/[db_number(start with 0 and max 15)]
       REDIS_URL: redis://jh-redis:6379/0
     depends_on:
-      - jh-db
-      - jh-redis
+      jh-db:
+        condition: service_healthy
+      jh-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
   
   # service name (custom)
   jh-db:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -31,23 +40,38 @@ services:
         # 이름은 같지만 같은 개념이 아니다 맥의 init.sql 을 들여다보는 창문 이름이 init.sql 인 것
       # Postgres가 데이터 폴더가 비어 있을 때(최초 1회)만 읽고 실행함
       - ./db/jh-init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
   jh-redis:
     # docker compose exec jh-redis redis-server --version
     # docker compose exec jh-redis redis-cli ping -> pong
     image: redis:8.10.3-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   jh-worker:
     build: ./app
+    restart: unless-stopped
     command: ["python", "worker.py"]
     environment:
       DATABASE_URL: postgres://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@jh-db:5432/${POSTGRES_DB_0}
       REDIS_URL: redis://jh-redis:6379/0
     depends_on:
-      - jh-redis
-      - jh-db
+      jh-redis:
+        condition: service_healthy
+      jh-db:
+        condition: service_healthy
 
   jh-nginx:
     image: nginx:1.31
+    restart: unless-stopped
     ports:
       - "${HTTP_PORT:?정신 어디다 두고다니느냐. 김종하는 즉시 .env의 HTTP 포트번호를 제대로 작성해라}:80"
     volumes:
@@ -56,7 +80,8 @@ services:
       - ./nginx/jh-nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/html:/usr/share/nginx/html:ro
     depends_on:
-      - jh-app
+      jh-app:
+        condition: service_healthy
 
 
 volumes:
