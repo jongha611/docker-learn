@@ -41,6 +41,8 @@ services:
       # Postgres가 데이터 폴더가 비어 있을 때(최초 1회)만 읽고 실행함
       - ./db/jh-init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
+      # $$ 컴포즈에게 읽지 말라는 의미. $ 를 쓰면 컴포즈가 읽어 맥이 환경변수를 찾지 못하고 에러를 낸다
+      # 환경변수는 각 컨테이너의 안에 필요한 것들이 들어가 있기 때문에 컴포즈가 아니라 해당 컨테이너 내부에서 읽어야 한다
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
@@ -51,7 +53,8 @@ services:
     image: redis:8.10.3-alpine
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli", "ping"]
+      # CMD-SHELL과의 차이점 느낌 잘 기억하기
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
