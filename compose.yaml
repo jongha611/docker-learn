@@ -7,6 +7,9 @@ services:
     # docker build
     build: ./app
     restart: unless-stopped
+    networks:
+      - jh-frontend
+      - jh-backend
     # docker run -p 8000:8000
     environment:
       # The general form for a connection URI is:
@@ -29,6 +32,8 @@ services:
   jh-db:
     image: postgres:17-alpine
     restart: unless-stopped
+    networks:
+      - jh-backend
     environment:
       POSTGRES_USER: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -52,6 +57,8 @@ services:
     # docker compose exec jh-redis redis-cli ping -> pong
     image: redis:8.10.3-alpine
     restart: unless-stopped
+    networks:
+      - jh-backend
     healthcheck:
       # CMD-SHELL과의 차이점 느낌 잘 기억하기
       test: ["CMD", "redis-cli", "ping"]
@@ -62,6 +69,8 @@ services:
   jh-worker:
     build: ./app
     restart: unless-stopped
+    networks:
+      - jh-backend
     command: ["python", "worker.py"]
     environment:
       DATABASE_URL: postgres://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@jh-db:5432/${POSTGRES_DB_0}
@@ -75,6 +84,8 @@ services:
   jh-nginx:
     image: nginx:1.31
     restart: unless-stopped
+    networks:
+      - jh-frontend
     ports:
       - "${HTTP_PORT:?정신 어디다 두고다니느냐. 김종하는 즉시 .env의 HTTP 포트번호를 제대로 작성해라}:80"
     volumes:
@@ -86,9 +97,14 @@ services:
       jh-app:
         condition: service_healthy
 
-
+# 볼륨, 네트워크 등 인프라
 volumes:
   jh-db-data:
+
+networks:
+  jh-frontend:
+  jh-backend:
+    internal: true
 
 
 # 명령어 docker compose up --build(띄우기 전에 각이미지들을 새로 빌드한다)
