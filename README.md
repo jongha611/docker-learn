@@ -1,5 +1,9 @@
 # 학습 노트
 
+## 파일 구조
+
+
+
 ## 포트 정리하기 전 컴포즈 구조
 ### 아이디어 초안
 ![포트 정리하기 전 구조 초안](docs/images/port_initial_idea.png)
@@ -15,7 +19,7 @@ localhost는 명령을 실행하는 나 자신
 compose는 연결을 설치하고 퇴장하고, 요청은 도커가 넘겨 준다
 
 ## 네트워크 격리 후 컴포즈 구조
-![네트워크 격리 후 구조](image.png)
+![네트워크 격리 후 구조](docs/images/port_network.png)
 
 
 ## localhost의 의미

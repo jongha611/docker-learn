@@ -37,6 +37,13 @@ ENV PATH="/app/.venv/bin:$PATH"
 COPY . .
 
 
+# 일반 사용자 생성
+# --create-home: 홈 디렉토리 생성 -> 이유는 일부 라이브러리가 설정 파일 위치를 못 찾아 경고를 낸다
+# --uid: 사용자 ID 지정 (10001)
+RUN useradd --create-home --uid 10001 jh-appuser
+USER jh-appuser
+
+
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 
